@@ -230,6 +230,8 @@ public partial class MainWindow
     {
         if (MaximizeCommand is null || ChromeRoot is null) return;
         MaximizeCommand.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
+        bool resizeCaptionStrips = WindowState != WindowState.Maximized;
+        CaptionResizeTopStrip.Visibility = CaptionResizeRightStrip.Visibility = resizeCaptionStrips ? Visibility.Visible : Visibility.Collapsed;
         ChromeRoot.Margin = !fullScreen && WindowState == WindowState.Maximized ? SystemParameters.WindowResizeBorderThickness : new Thickness(0);
     }
 }

@@ -113,6 +113,10 @@
                       Content="&#xE8BB;" ToolTip="{local:Loc '閉じる'}"/>
             </StackPanel>
           </Grid>
+
+          <!-- Keep the native resize strips available above the custom caption buttons. -->
+          <Border x:Name="CaptionResizeTopStrip" Grid.Column="1" Height="6" VerticalAlignment="Top" Background="Transparent" WindowChrome.IsHitTestVisibleInChrome="False"/>
+          <Border x:Name="CaptionResizeRightStrip" Grid.Column="1" Width="6" Height="40" HorizontalAlignment="Right" VerticalAlignment="Top" Background="Transparent" WindowChrome.IsHitTestVisibleInChrome="False"/>
         </Grid>
       </Border>
 
