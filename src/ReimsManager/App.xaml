@@ -7,12 +7,12 @@
       </ResourceDictionary.MergedDictionaries>
 
       <!-- App-level semantic brushes. The Fluent theme supplies the base Windows 11 light/dark tokens. -->
-      <SolidColorBrush x:Key="AccentSoftBrush" Color="{DynamicResource SystemAccentColor}" Opacity="0.12"/>
-      <SolidColorBrush x:Key="AccentMediumBrush" Color="{DynamicResource SystemAccentColor}" Opacity="0.24"/>
-      <SolidColorBrush x:Key="SelectionBackground" Color="{DynamicResource SystemAccentColor}" Opacity="0.10"/>
-      <SolidColorBrush x:Key="ItemHoverBackground" Color="{DynamicResource TextFillColorPrimary}" Opacity="0.055"/>
-      <SolidColorBrush x:Key="ItemPressedBackground" Color="{DynamicResource TextFillColorPrimary}" Opacity="0.085"/>
-      <SolidColorBrush x:Key="SubtleSurfaceBrush" Color="{DynamicResource TextFillColorPrimary}" Opacity="0.035"/>
+      <SolidColorBrush x:Key="AccentSoftBrush" Color="#1F808080"/>
+      <SolidColorBrush x:Key="AccentMediumBrush" Color="#33808080"/>
+      <SolidColorBrush x:Key="SelectionBackground" Color="#1A808080"/>
+      <SolidColorBrush x:Key="ItemHoverBackground" Color="#0F808080"/>
+      <SolidColorBrush x:Key="ItemPressedBackground" Color="#17808080"/>
+      <SolidColorBrush x:Key="SubtleSurfaceBrush" Color="#09808080"/>
       <SolidColorBrush x:Key="SuccessSoftBrush" Color="#107C10" Opacity="0.12"/>
       <SolidColorBrush x:Key="WarningSoftBrush" Color="#D87E00" Opacity="0.12"/>
       <SolidColorBrush x:Key="ErrorSoftBrush" Color="#C42B1C" Opacity="0.12"/>
