@@ -361,6 +361,10 @@
                       <TextBlock Text="{local:Loc '画面を開く'}" VerticalAlignment="Center"/>
                     </StackPanel>
                   </Button>
+                  <Button x:Name="ManagementFullScreenButton" Click="ToggleFullScreen" Style="{StaticResource ToolbarIconButton}" Visibility="Collapsed" Margin="6,0,0,0"
+                          ToolTip="{local:Loc '全画面表示 (F11)'}" AutomationProperties.Name="{local:Loc '全画面表示'}">
+                    <TextBlock Text="&#xE740;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                  </Button>
                   <Button x:Name="PowerOffButton" Content="{local:Loc 'シャットダウン'}" Tag="PowerOff" Click="ActionClick" Margin="6,0,0,0" Visibility="Collapsed"/>
                   <Button x:Name="RestartButton" Content="{local:Loc '再起動'}" Tag="Restart" Click="ActionClick" Margin="6,0,0,0" Visibility="Collapsed"/>
                   <Button x:Name="PowerMoreButton" Click="ShowPowerMenu" Margin="6,0,0,0" Padding="10,8" ToolTip="{local:Loc 'その他の操作'}">

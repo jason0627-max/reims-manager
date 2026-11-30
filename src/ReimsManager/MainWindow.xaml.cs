@@ -396,6 +396,8 @@ public partial class MainWindow : Window
         StartButton.Visibility = !resumable && !running ? Visibility.Visible : Visibility.Collapsed;
         ResumeButton.Visibility = resumable ? Visibility.Visible : Visibility.Collapsed;
         ConsoleQuickButton.Visibility = running || resumable ? Visibility.Visible : Visibility.Collapsed;
+        ManagementFullScreenButton.Visibility = ConsoleQuickButton.Visibility;
+        ManagementFullScreenButton.IsEnabled = ConsoleQuickButton.IsEnabled;
         PowerOffButton.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
         RestartButton.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
 
