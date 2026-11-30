@@ -1,36 +1,92 @@
 <Window x:Class="ReimsManager.EngineSetupWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ReimsManager" Title="{local:Loc &apos;Reims エンジンをセットアップ&apos;}"
- Width="720" Height="740" MinWidth="640" MinHeight="660" WindowStartupLocation="CenterOwner"
- FontFamily="Segoe UI Variable, Yu Gothic UI" FontSize="14">
- <Grid Background="{DynamicResource ApplicationBackgroundBrush}"><Grid Margin="28"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-  <StackPanel><TextBlock x:Name="HeaderTitle" Text="{local:Loc &apos;VM を動かす準備&apos;}" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,12"/>
-   <TextBlock Text="{local:Loc &apos;Reims 対応 QEMU、必要な DLL、OpenCore、OVMF、GPU ROM、ISO ツールをまとめて導入します。&apos;}" TextWrapping="Wrap"/>
-  </StackPanel>
-  <StackPanel Grid.Row="1" Margin="0,20,0,16" x:Name="Inputs">
-   <TextBlock Text="{local:Loc &apos;エンジンの種類&apos;}" FontWeight="SemiBold" Margin="0,0,0,6"/>
-   <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-    <RadioButton x:Name="StandardEngine" Content="{local:Loc &apos;標準 Tahoe (apple-gfx-pci)&apos;}" IsChecked="True" Margin="0,0,18,0"/>
-    <RadioButton x:Name="GoldenGateEngine" Content="{local:Loc &apos;Golden Gate macOS 27 (reims-graphics-pci)&apos;}"/>
-   </StackPanel>
-   <TextBlock Text="{local:Loc &apos;エンジンの保存先&apos;}" FontWeight="SemiBold" Margin="0,0,0,8"/>
-   <DockPanel><Button Content="{local:Loc &apos;参照…&apos;}" Click="BrowseDestination" DockPanel.Dock="Right" Margin="8,0,0,0"/><TextBox x:Name="Destination" AutomationProperties.Name="{local:Loc &apos;エンジンの保存先&apos;}"/></DockPanel>
-   <TextBlock Text="{local:Loc &apos;新規導入では未使用のフォルダー、再利用では導入済みエンジンのフォルダーを指定します。VM は別の保存先に作成します。&apos;}" TextWrapping="Wrap" Margin="0,8,0,16" Opacity="0.7"/>
-   <RadioButton x:Name="Existing" Content="{local:Loc &apos;導入済みのエンジンを検証して再利用&apos;}" Margin="0,0,0,10"/>
-   <RadioButton x:Name="Online" Content="{local:Loc &apos;対応するリリースをダウンロード&apos;}" IsChecked="True" Margin="0,0,0,10"/>
-   <RadioButton x:Name="Local" Content="{local:Loc &apos;ダウンロード済みのエンジン ZIP を使用&apos;}" Margin="0,0,0,8"/>
-   <DockPanel Margin="24,0,0,0"><Button Content="{local:Loc &apos;ZIP を選択…&apos;}" Click="BrowseArchive" DockPanel.Dock="Right" Margin="8,0,0,0"/><TextBox x:Name="Archive" IsReadOnly="True" AutomationProperties.Name="{local:Loc &apos;エンジン ZIP&apos;}"/></DockPanel>
-   <TextBlock Text="{local:Loc &apos;配布元の ZIP と .zip.sha256 を同じ場所に保存してください。照合は自動で行います。&apos;}" TextWrapping="Wrap" Margin="24,8,0,0" Opacity="0.7"/>
-  </StackPanel>
-  <Border Grid.Row="2" Style="{StaticResource CompactCard}" Padding="14">
-   <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-    <TextBlock x:Name="Status" Text="{local:Loc &apos;保存先を選んでセットアップを開始します。&apos;}" TextWrapping="Wrap"/>
-    <ProgressBar x:Name="Progress" Grid.Row="1" Height="4" IsIndeterminate="True" Visibility="Collapsed" Margin="0,12,0,12"/>
-    <TextBox x:Name="Details" Grid.Row="2" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" BorderThickness="0" Margin="0,8,0,0" AutomationProperties.Name="{local:Loc &apos;セットアップの詳細&apos;}"/>
-   </Grid>
-  </Border>
-  <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
-   <Button x:Name="CloseButton" Content="{local:Loc &apos;閉じる&apos;}" Click="CloseWindow" Margin="0,0,8,0" Padding="18,8"/>
-   <Button x:Name="InstallButton" Content="{local:Loc &apos;セットアップ&apos;}" Click="Install" Padding="18,8" Style="{StaticResource PrimaryButton}" IsDefault="True"/>
-  </StackPanel>
- </Grid></Grid>
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ReimsManager"
+    Title="{local:Loc &apos;Reims エンジンをセットアップ&apos;}" Width="760" Height="760" MinWidth="680" MinHeight="680"
+    WindowStartupLocation="CenterOwner" FontFamily="Segoe UI Variable, Yu Gothic UI" FontSize="14">
+  <Grid Background="{DynamicResource ApplicationBackgroundBrush}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="190"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <!-- Windows 11 setup header -->
+    <StackPanel Margin="30,26,30,18">
+      <TextBlock Text="{local:Loc &apos;Reims エンジン&apos;}" Style="{StaticResource Eyebrow}" Margin="0,0,0,5"/>
+      <TextBlock x:Name="HeaderTitle" Text="{local:Loc &apos;VM を動かす準備&apos;}" Style="{StaticResource DialogHeading}"/>
+      <TextBlock Text="{local:Loc &apos;Reims 対応 QEMU、必要な DLL、OpenCore、OVMF、GPU ROM、ISO ツールをまとめて導入します。&apos;}"
+                 Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+    </StackPanel>
+
+    <!-- Setup inputs -->
+    <ScrollViewer Grid.Row="1" x:Name="Inputs" Margin="30,0,30,0" VerticalScrollBarVisibility="Auto" Padding="0,0,4,0">
+      <StackPanel>
+        <TextBlock Text="{local:Loc &apos;エンジンの種類&apos;}" Style="{StaticResource SectionHeading}" Margin="2,0,0,8"/>
+        <Grid Margin="0,0,0,16">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="10"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <Border Style="{StaticResource SettingRowCard}" Margin="0" Padding="14,12">
+            <RadioButton x:Name="StandardEngine" Content="{local:Loc &apos;標準 Tahoe (apple-gfx-pci)&apos;}" IsChecked="True" VerticalAlignment="Center"/>
+          </Border>
+          <Border Grid.Column="2" Style="{StaticResource SettingRowCard}" Margin="0" Padding="14,12">
+            <RadioButton x:Name="GoldenGateEngine" Content="{local:Loc &apos;Golden Gate macOS 27 (reims-graphics-pci)&apos;}" VerticalAlignment="Center"/>
+          </Border>
+        </Grid>
+
+        <TextBlock Text="{local:Loc &apos;導入方法と保存先&apos;}" Style="{StaticResource SectionHeading}" Margin="2,0,0,8"/>
+        <TextBlock Text="{local:Loc &apos;エンジンの保存先&apos;}" Style="{StaticResource FieldLabel}" Margin="0,0,0,6"/>
+        <DockPanel>
+          <Button Content="{local:Loc &apos;参照…&apos;}" Click="BrowseDestination" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+          <TextBox x:Name="Destination" AutomationProperties.Name="{local:Loc &apos;エンジンの保存先&apos;}"/>
+        </DockPanel>
+        <TextBlock Text="{local:Loc &apos;新規導入では未使用のフォルダー、再利用では導入済みエンジンのフォルダーを指定します。VM は別の保存先に作成します。&apos;}"
+                   Style="{StaticResource SettingDesc}" TextWrapping="Wrap" Margin="0,8,0,12"/>
+
+        <Border Style="{StaticResource SettingRowCard}" Margin="0" Padding="14,11">
+          <StackPanel>
+            <RadioButton x:Name="Existing" Content="{local:Loc &apos;導入済みのエンジンを検証して再利用&apos;}"/>
+            <RadioButton x:Name="Online" Content="{local:Loc &apos;対応するリリースをダウンロード&apos;}" IsChecked="True" Margin="0,9,0,0"/>
+            <RadioButton x:Name="Local" Content="{local:Loc &apos;ダウンロード済みのエンジン ZIP を使用&apos;}" Margin="0,9,0,0"/>
+            <DockPanel Margin="24,10,0,0">
+              <Button Content="{local:Loc &apos;ZIP を選択…&apos;}" Click="BrowseArchive" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+              <TextBox x:Name="Archive" IsReadOnly="True" AutomationProperties.Name="{local:Loc &apos;エンジン ZIP&apos;}"/>
+            </DockPanel>
+            <TextBlock Text="{local:Loc &apos;配布元の ZIP と .zip.sha256 を同じ場所に保存してください。照合は自動で行います。&apos;}"
+                       Style="{StaticResource SettingDesc}" TextWrapping="Wrap" Margin="24,7,0,0"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Setup status -->
+    <Border Grid.Row="2" Style="{StaticResource CompactCard}" Margin="30,14,30,0" Padding="16">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
+          <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel>
+          <TextBlock Text="{local:Loc &apos;進行状況&apos;}" Style="{StaticResource SettingTitle}"/>
+          <TextBlock x:Name="Status" Text="{local:Loc &apos;保存先を選んでセットアップを開始します。&apos;}" Style="{StaticResource SettingDesc}" Margin="0,4,0,0"/>
+        </StackPanel>
+        <ProgressBar x:Name="Progress" Grid.Row="1" Height="4" IsIndeterminate="True" Visibility="Collapsed" Margin="0,12,0,10"/>
+        <TextBox x:Name="Details" Grid.Row="2" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                 BorderThickness="0" Background="Transparent" FontFamily="Consolas" FontSize="12" Margin="0,6,0,0"
+                 AutomationProperties.Name="{local:Loc &apos;セットアップの詳細&apos;}"/>
+      </Grid>
+    </Border>
+
+    <!-- Command footer -->
+    <Border Grid.Row="3" Margin="0,18,0,0" Padding="30,14,30,18" BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Background="{DynamicResource LayerFillColorDefaultBrush}">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button x:Name="CloseButton" Content="{local:Loc &apos;閉じる&apos;}" Click="CloseWindow" Margin="0,0,8,0" MinWidth="96"/>
+        <Button x:Name="InstallButton" Content="{local:Loc &apos;セットアップ&apos;}" Click="Install" MinWidth="132" Style="{StaticResource PrimaryButton}" IsDefault="True"/>
+      </StackPanel>
+    </Border>
+  </Grid>
 </Window>
