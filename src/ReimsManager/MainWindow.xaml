@@ -6,7 +6,7 @@
     <WindowChrome CaptionHeight="40" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="10"/>
   </WindowChrome.WindowChrome>
 
-  <Border x:Name="ChromeRoot" Background="Transparent" BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10">
+  <Border x:Name="ChromeRoot" Background="{DynamicResource ApplicationBackgroundBrush}" BorderBrush="{DynamicResource SurfaceStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10">
     <Grid x:Name="AppLayout">
       <Grid.RowDefinitions>
         <RowDefinition Height="40"/>
