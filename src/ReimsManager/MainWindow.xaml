@@ -15,7 +15,7 @@
       </Grid.RowDefinitions>
 
       <!-- Quiet Fluent Title Bar -->
-      <Border x:Name="TitleBar" Grid.Row="0" Background="Transparent" Padding="12,0,4,0">
+      <Border x:Name="TitleBar" Grid.Row="0" Background="Transparent" Padding="12,0,0,0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
@@ -40,22 +40,18 @@
               <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Focused Console Quick Toolbar (detachable to fullscreen dwell toolbar) -->
+            <!-- Focused Console Command Bar: compact Windows-style icon commands; labels live in tooltips -->
             <Grid x:Name="SessionCommands" Grid.Column="0" Visibility="Collapsed" Margin="0,0,6,0">
               <Grid.Resources>
-                <Style TargetType="Button" BasedOn="{StaticResource CompactButton}">
-                  <Setter Property="Padding" Value="7,4"/>
-                  <Setter Property="FontSize" Value="12"/>
-                </Style>
+                <Style TargetType="Button" BasedOn="{StaticResource ToolbarIconButton}"/>
               </Grid.Resources>
               <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Button x:Name="LibraryCommand" Content="{local:Loc '管理画面'}" Click="ShowLibrary" Margin="0,0,4,0" ToolTip="{local:Loc 'ライブラリ・管理画面を表示'}"/>
-                <Button x:Name="SessionPowerButton" Click="ShowPowerMenu" Margin="0,0,4,0" ToolTip="{local:Loc '電源メニュー'}">
-                  <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE7E8;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center"/>
-                    <TextBlock Text="{local:Loc '電源'}" Margin="4,0,3,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" VerticalAlignment="Center"/>
-                  </StackPanel>
+                <Button x:Name="LibraryCommand" Click="ShowLibrary" Margin="0,0,2,0" ToolTip="{local:Loc 'ライブラリ・管理画面を表示'}" AutomationProperties.Name="{local:Loc '管理画面'}">
+                  <TextBlock Text="&#xE72B;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                </Button>
+                <Border Width="1" Height="16" Margin="4,0" Background="{DynamicResource DividerStrokeColorDefaultBrush}"/>
+                <Button x:Name="SessionPowerButton" Click="ShowPowerMenu" Margin="0,0,2,0" ToolTip="{local:Loc '電源メニュー'}" AutomationProperties.Name="{local:Loc '電源メニュー'}">
+                  <TextBlock Text="&#xE7E8;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
                   <Button.ContextMenu>
                     <ContextMenu>
                       <MenuItem Header="{local:Loc 'シャットダウン（推奨）'}" Tag="PowerOff" Click="MenuAction"/>
@@ -64,15 +60,20 @@
                     </ContextMenu>
                   </Button.ContextMenu>
                 </Button>
-                <Button x:Name="SessionRestartButton" Content="{local:Loc '再起動'}" Tag="Restart" Click="ActionClick" Margin="0,0,4,0"/>
-                <Button x:Name="SessionPauseButton" Tag="Pause" Click="ActionClick" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Content="&#xE769;" Margin="0,0,4,0" ToolTip="{local:Loc '一時停止'}"/>
-                <Button x:Name="SessionPopOutButton" Content="{local:Loc '別ウィンドウ'}" Click="PopOutConsole" Margin="0,0,4,0"/>
-                <Button x:Name="SessionCursorAidButton" Content="{local:Loc 'カーソル補助'}" Tag="EnableCursorAid" Click="ActionClick" Margin="0,0,4,0"/>
-                <Button x:Name="SessionCursorMenuButton" Click="ShowPowerMenu" Margin="0,0,5,0" ToolTip="{local:Loc '画面・カーソル操作'}">
-                  <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE7F4;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center"/>
-                    <TextBlock Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="9" Margin="3,0,0,0" VerticalAlignment="Center"/>
-                  </StackPanel>
+                <Button x:Name="SessionRestartButton" Tag="Restart" Click="ActionClick" Margin="0,0,2,0" ToolTip="{local:Loc '再起動'}" AutomationProperties.Name="{local:Loc '再起動'}">
+                  <TextBlock Text="&#xE72C;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                </Button>
+                <Button x:Name="SessionPauseButton" Tag="Pause" Click="ActionClick" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Content="&#xE769;" Margin="0,0,2,0" ToolTip="{local:Loc '一時停止'}"/>
+                <Border Width="1" Height="16" Margin="4,0" Background="{DynamicResource DividerStrokeColorDefaultBrush}"/>
+                <Button x:Name="SessionFullScreenButton" Click="ToggleFullScreen" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Content="&#xE740;" Margin="0,0,2,0" ToolTip="{local:Loc '全画面表示 (F11)'}"/>
+                <Button x:Name="SessionPopOutButton" Click="PopOutConsole" Margin="0,0,2,0" ToolTip="{local:Loc '別ウィンドウで開く'}" AutomationProperties.Name="{local:Loc '別ウィンドウ'}">
+                  <TextBlock Text="&#xE8A7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                </Button>
+                <Button x:Name="SessionCursorAidButton" Tag="EnableCursorAid" Click="ActionClick" Margin="0,0,2,0" ToolTip="{local:Loc 'カーソル補助'}" AutomationProperties.Name="{local:Loc 'カーソル補助'}">
+                  <TextBlock Text="&#xE962;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                </Button>
+                <Button x:Name="SessionCursorMenuButton" Click="ShowPowerMenu" Margin="0,0,2,0" ToolTip="{local:Loc '画面・カーソル操作'}" AutomationProperties.Name="{local:Loc '画面・カーソル操作'}">
+                  <TextBlock Text="&#xE7F4;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
                   <Button.ContextMenu>
                     <ContextMenu>
                       <MenuItem Header="{local:Loc 'カーソル補助を有効にする'}" Tag="EnableCursorAid" Click="MenuAction"/>
@@ -89,17 +90,21 @@
                     </ContextMenu>
                   </Button.ContextMenu>
                 </Button>
-                <Button x:Name="SessionSettingsButton" Content="{local:Loc '概要'}" Tag="0" Click="NavigatePage" Margin="0,0,4,0"/>
-                <Button x:Name="SessionUsbButton" Content="USB" Tag="2" Click="NavigatePage" Margin="0,0,4,0"/>
-                <Button x:Name="SessionSharingButton" Content="{local:Loc '設定'}" Tag="3" Click="NavigatePage"/>
+                <Border Width="1" Height="16" Margin="4,0" Background="{DynamicResource DividerStrokeColorDefaultBrush}"/>
+                <Button x:Name="SessionSettingsButton" Tag="0" Click="NavigatePage" Margin="0,0,2,0" ToolTip="{local:Loc '概要'}" AutomationProperties.Name="{local:Loc '概要'}">
+                  <TextBlock Text="&#xE80F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                </Button>
+                <Button x:Name="SessionUsbButton" Tag="2" Click="NavigatePage" Margin="0,0,2,0" ToolTip="USB" AutomationProperties.Name="USB">
+                  <TextBlock Text="&#xE88E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                </Button>
+                <Button x:Name="SessionSharingButton" Tag="3" Click="NavigatePage" ToolTip="{local:Loc '設定'}" AutomationProperties.Name="{local:Loc '設定'}">
+                  <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                </Button>
               </StackPanel>
             </Grid>
 
             <!-- Window Caption Buttons -->
-            <StackPanel x:Name="CaptionCommands" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-              <Button x:Name="SessionFullScreenButton" Click="ToggleFullScreen" Style="{StaticResource CaptionButton}"
-                      FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Content="&#xE740;" Margin="0,0,2,0"
-                      ToolTip="{local:Loc '全画面表示 (F11)'}"/>
+            <StackPanel x:Name="CaptionCommands" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Stretch">
               <Button Click="MinimizeWindow" Style="{StaticResource CaptionButton}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                       Content="&#xE921;" ToolTip="{local:Loc '最小化'}"/>
               <Button x:Name="MaximizeCommand" Click="MaximizeWindow" Style="{StaticResource CaptionButton}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
@@ -239,7 +244,7 @@
         <GridSplitter x:Name="LibrarySplitter" Grid.Column="1" Width="1" HorizontalAlignment="Stretch" Background="{DynamicResource CardBorderBrush}" ResizeBehavior="PreviousAndNext"/>
 
         <!-- Main Content Canvas -->
-        <Grid x:Name="MainWorkspace" Grid.Column="2" Margin="28,8,28,18">
+        <Grid x:Name="MainWorkspace" Grid.Column="2" Margin="24,4,24,16">
           <!-- Empty / Welcome State -->
           <ScrollViewer x:Name="Welcome" VerticalScrollBarVisibility="Auto">
             <StackPanel MaxWidth="620" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12,32">
@@ -312,7 +317,7 @@
             </Grid.RowDefinitions>
 
             <!-- Flat Borderless Fluent Page Header (Contextual Actions Only) -->
-            <StackPanel x:Name="VmHeader" Grid.Row="0" Margin="0,4,0,14">
+            <StackPanel x:Name="VmHeader" Grid.Row="0" Margin="0,4,0,12">
               <Grid>
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="*" MinWidth="160"/>
@@ -381,7 +386,7 @@
             </StackPanel>
 
             <!-- Quiet 4-Tab Fluent Pivot Bar -->
-            <Border x:Name="PivotBarContainer" Grid.Row="1" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Margin="0,0,0,18">
+            <Border x:Name="PivotBarContainer" Grid.Row="1" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" Margin="0,0,0,14">
               <ListBox x:Name="WorkspaceNavigation" SelectionChanged="NavigationChanged" BorderThickness="0" Background="Transparent"
                        ItemContainerStyle="{StaticResource PivotNavItem}" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
                 <ListBox.ItemsPanel>
@@ -389,10 +394,18 @@
                     <StackPanel Orientation="Horizontal"/>
                   </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
-                <ListBoxItem Tag="0" Content="{local:Loc '概要'}"/>
-                <ListBoxItem Tag="1" Content="{local:Loc '画面'}"/>
-                <ListBoxItem Tag="2" Content="USB"/>
-                <ListBoxItem Tag="3" Content="{local:Loc '設定'}"/>
+                <ListBoxItem Tag="0" ToolTip="{local:Loc '概要'}" AutomationProperties.Name="{local:Loc '概要'}">
+                  <TextBlock Text="&#xE80F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" HorizontalAlignment="Center"/>
+                </ListBoxItem>
+                <ListBoxItem Tag="1" ToolTip="{local:Loc '画面'}" AutomationProperties.Name="{local:Loc '画面'}">
+                  <TextBlock Text="&#xE7F4;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" HorizontalAlignment="Center"/>
+                </ListBoxItem>
+                <ListBoxItem Tag="2" ToolTip="USB" AutomationProperties.Name="USB">
+                  <TextBlock Text="&#xE88E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" HorizontalAlignment="Center"/>
+                </ListBoxItem>
+                <ListBoxItem Tag="3" ToolTip="{local:Loc '設定'}" AutomationProperties.Name="{local:Loc '設定'}">
+                  <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" HorizontalAlignment="Center"/>
+                </ListBoxItem>
               </ListBox>
             </Border>
 
@@ -545,25 +558,34 @@
                       </Grid>
                     </Border>
 
-                    <!-- Clean 1-Row Console Bar with Collapsible Advanced Display Controls -->
-                    <StackPanel x:Name="ConsoleToolbar" Grid.Row="1" Margin="0,10,0,0">
+                    <!-- Compact Windows-style console command strip; advanced actions stay collapsed -->
+                    <StackPanel x:Name="ConsoleToolbar" Grid.Row="1" Margin="0,8,0,0">
                       <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                          <Button x:Name="ConsolePopOutButton" Content="{local:Loc '別ウィンドウ'}" Click="PopOutConsole" Style="{StaticResource CompactButton}"/>
+                          <Button x:Name="ConsolePopOutButton" Click="PopOutConsole" Style="{StaticResource ToolbarIconButton}" ToolTip="{local:Loc '別ウィンドウで開く'}" AutomationProperties.Name="{local:Loc '別ウィンドウ'}">
+                            <TextBlock Text="&#xE8A7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                          </Button>
                         </StackPanel>
                         <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                          <ComboBox x:Name="ConsoleResolution" Width="125" Margin="0,0,6,0" SelectionChanged="ConsoleResolutionChanged">
+                          <ComboBox x:Name="ConsoleResolution" Width="118" Margin="0,0,4,0" SelectionChanged="ConsoleResolutionChanged">
                             <ComboBoxItem Content="1280x720"/>
                             <ComboBoxItem Content="1920x1080"/>
                             <ComboBoxItem Content="2560x1440"/>
                             <ComboBoxItem Content="3840x2160"/>
                           </ComboBox>
-                          <Button x:Name="ApplyResolutionButton" Content="{local:Loc '解像度を適用'}" Tag="ApplyResolution" Click="ApplyResolution" Style="{StaticResource CompactButton}" Margin="0,0,12,0"/>
-                          <Button x:Name="EnableCursorAidButton" Content="{local:Loc 'カーソル補助 ON'}" Tag="EnableCursorAid" Click="ActionClick" Style="{StaticResource CompactButton}" Margin="0,0,6,0"/>
-                          <Button x:Name="DisableCursorAidButton" Content="{local:Loc 'OFF'}" Tag="DisableCursorAid" Click="ActionClick" Style="{StaticResource CompactButton}"/>
+                          <Button x:Name="ApplyResolutionButton" Tag="ApplyResolution" Click="ApplyResolution" Style="{StaticResource ToolbarIconButton}" Margin="0,0,4,0" ToolTip="{local:Loc '解像度を適用'}" AutomationProperties.Name="{local:Loc '解像度を適用'}">
+                            <TextBlock Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                          </Button>
+                          <Border Width="1" Height="16" Margin="5,0" Background="{DynamicResource DividerStrokeColorDefaultBrush}"/>
+                          <Button x:Name="EnableCursorAidButton" Tag="EnableCursorAid" Click="ActionClick" Style="{StaticResource ToolbarIconButton}" Margin="0,0,2,0" ToolTip="{local:Loc 'カーソル補助を有効にする'}" AutomationProperties.Name="{local:Loc 'カーソル補助 ON'}">
+                            <TextBlock Text="&#xE962;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                          </Button>
+                          <Button x:Name="DisableCursorAidButton" Tag="DisableCursorAid" Click="ActionClick" Style="{StaticResource ToolbarIconButton}" ToolTip="{local:Loc 'カーソル補助を無効にする'}" AutomationProperties.Name="{local:Loc 'カーソル補助 OFF'}">
+                            <TextBlock Text="&#xE711;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+                          </Button>
                         </WrapPanel>
                       </DockPanel>
-                      <Expander x:Name="ConsoleOptionsExpander" Header="{local:Loc 'カーソル移動・拡張ディスプレイの詳細操作'}" Margin="0,8,0,0">
+                      <Expander x:Name="ConsoleOptionsExpander" Header="{local:Loc '詳細操作'}" Margin="0,6,0,0">
                         <WrapPanel Margin="0,8,0,0">
                           <Button x:Name="MoveCursorMainButton" Content="{local:Loc 'メイン画面へ移動'}" Tag="MoveCursorToMainDisplay" Click="ActionClick" Style="{StaticResource CompactButton}" Margin="0,0,6,4"/>
                           <Button x:Name="MoveCursorExtendedButton" Content="{local:Loc '拡張画面へ移動'}" Tag="MoveCursorToExtendedDisplay" Click="ActionClick" Style="{StaticResource CompactButton}" Margin="0,0,12,4"/>

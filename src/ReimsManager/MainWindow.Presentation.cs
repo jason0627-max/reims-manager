@@ -55,7 +55,7 @@ public partial class MainWindow
         WorkspaceContent.Visibility = selectedEntry is not null ? Visibility.Visible : Visibility.Collapsed;
         ConsoleToolbar.Visibility = focus ? Visibility.Collapsed : Visibility.Visible;
 
-        MainWorkspace.Margin = focus ? new Thickness(0) : new Thickness(28, 8, 28, 18);
+        MainWorkspace.Margin = focus ? new Thickness(0) : new Thickness(24, 4, 24, 16);
         ConsoleFrame.BorderThickness = new Thickness(focus ? 0 : 1);
         ConsoleFrame.CornerRadius = new CornerRadius(focus ? 0 : 10);
         SessionCommands.Visibility = focus ? Visibility.Visible : Visibility.Collapsed;
