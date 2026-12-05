@@ -35,7 +35,7 @@ New-Item -ItemType Directory -Force -Path $source,(Join-Path $source '.work'),(J
 foreach ($name in @('target','cargo','rustup','cache')) {
     New-EngineCacheJunction (Join-Path $source ".work/$name") (Join-Path $cacheRoot $name)
 }
-New-EngineCacheJunction (Join-Path $source 'build/qemu') (Join-Path $cacheRoot 'qemu-build')
+New-Item -ItemType Directory -Force -Path (Join-Path $source 'build/qemu') | Out-Null
 Checkout $pin.sources.reims $source
 Checkout $pin.sources.qemu (Join-Path $source 'vendor/qemu')
 $cargo=Get-Content -Raw (Join-Path $source 'Cargo.toml')
