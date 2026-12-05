@@ -17,6 +17,12 @@ function New-EngineCacheJunction([string]$Path,[string]$Target) {
 }
 $downloads=Join-Path $cacheRoot 'downloads'
 New-Item -ItemType Directory -Force -Path $downloads | Out-Null
+function Copy-QemuBuildCache([string]$SourcePath,[string]$DestinationPath) {
+    New-Item -ItemType Directory -Force -Path $DestinationPath | Out-Null
+    & robocopy.exe $SourcePath $DestinationPath /E /COPY:DAT /DCOPY:DAT /R:1 /W:1 /XJ /NFL /NDL /NJH /NJS
+    $code=$LASTEXITCODE
+    if ($code -ge 8) { throw "QEMU build cache copy failed (robocopy exit $code)." }
+}
 function Invoke-EngineGit([string[]]$Arguments) {
     & git.exe @Arguments
     if ($LASTEXITCODE -ne 0) { throw 'Pinned source checkout failed.' }
@@ -44,7 +50,7 @@ $qemuBuild=Join-Path $source 'build/qemu'
 $qemuBuildCache=Join-Path $cacheRoot 'qemu-build'
 New-Item -ItemType Directory -Force -Path $qemuBuild,$qemuBuildCache | Out-Null
 if (Test-Path -LiteralPath $qemuBuildCache) {
-    Get-ChildItem -LiteralPath $qemuBuildCache -Force | Copy-Item -Destination $qemuBuild -Recurse -Force
+    Copy-QemuBuildCache $qemuBuildCache $qemuBuild
 }
 $cargo=Get-Content -Raw (Join-Path $source 'Cargo.toml')
 if (!$cargo.Contains($pin.sources.metal2vulkan.commit)) { throw 'Reims no longer pins the expected graphics runtime.' }
@@ -98,8 +104,7 @@ try {
     & "$source/scripts/windows/build.ps1" -Profile release
     if ($LASTEXITCODE -ne 0) { throw 'Native engine build failed.' }
 } finally {
-    New-Item -ItemType Directory -Force -Path $qemuBuildCache | Out-Null
-    Get-ChildItem -LiteralPath $qemuBuild -Force | Copy-Item -Destination $qemuBuildCache -Recurse -Force
+    Copy-QemuBuildCache $qemuBuild $qemuBuildCache
 }
 $trees=@(@($source,$pin.sources.reims.commit),@((Join-Path $source 'vendor/qemu'),$pin.sources.qemu.commit))
 if ($libusbSource) { $trees+=,@($libusbSource,$pin.sources.libusb.commit) }
