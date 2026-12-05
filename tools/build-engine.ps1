@@ -60,7 +60,7 @@ if ($pin.sources.Contains('libusb')) {
     $libusbSource=Join-Path $work 'libusb-source'
     Checkout $pin.sources.libusb $libusbSource
     $libusbWork=Join-Path $work 'libusb-build'
-    New-EngineCacheJunction $libusbWork (Join-Path $cacheRoot 'libusb-build')
+    New-Item -ItemType Directory -Force -Path $libusbWork | Out-Null
     $libusbPrefix=Join-Path $libusbWork 'install'
     New-Item -ItemType Directory -Path "$libusbWork/source","$libusbWork/build" -Force | Out-Null
     $snapshot=Join-Path $libusbWork 'source.tar'
