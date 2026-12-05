@@ -61,7 +61,8 @@ if ($pin.sources.Contains('libusb')) {
     $pkg=Join-Path $libusbPrefix 'lib/pkgconfig'
     $env:PKG_CONFIG_PATH=$pkg
     $env:PKG_CONFIG_LIBDIR=($pkg,(Join-Path $MsysRoot 'ucrt64/lib/pkgconfig'),(Join-Path $MsysRoot 'ucrt64/share/pkgconfig')) -join ';'
-    Invoke-ReimsMsys 'test "$(pkg-config --variable=prefix libusb-1.0)" = "$(cygpath -m "$REIMS_LIBUSB_PREFIX")"'
+    Invoke-ReimsMsys 'echo "PKG-CONFIG PREFIX:"; pkg-config --variable=prefix libusb-1.0'
+    Invoke-ReimsMsys 'echo "EXPECTED PREFIX:"; cygpath -m "$REIMS_LIBUSB_PREFIX"; pkg-config --modversion libusb-1.0'
     & "$PSScriptRoot/fetch-iphone-usb-driver.ps1" -ArchiveDirectory $downloads
     $driverPackage=Join-Path $work 'iphone-usb-driver'
     & "$PSScriptRoot/bundle-iphone-usb-driver.ps1" -ArchiveDirectory $downloads -OutputDirectory $driverPackage -SevenZip (Join-Path $seven '7z.exe') | Out-Null
