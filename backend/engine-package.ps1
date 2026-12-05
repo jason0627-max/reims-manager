@@ -118,7 +118,7 @@ function Get-ReimsArchiveDigest([string]$Archive, [string]$Sha256) {
     return $Sha256
 }
 
-function Test-ReimsNativeEngine([string]$Directory, [ValidateRange(1,600000)][int]$TimeoutMilliseconds=180000) {
+function Test-ReimsNativeEngine([string]$Directory, [ValidateRange(1,600000)][int]$TimeoutMilliseconds=600000) {
     $m = Read-ReimsEngine $Directory
     if (!$m) { throw 'Engine manifest not found.' }
     $gfxDevice = if ($m.ContainsKey('kind') -and $m.kind -ceq 'golden-gate') { 'reims-graphics-pci' } else { 'apple-gfx-pci' }
