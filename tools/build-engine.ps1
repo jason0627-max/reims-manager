@@ -8,7 +8,15 @@ $pin=Get-ReimsEngineLock
 $work=Join-Path $repo '.work/engine-build'
 if (Test-Path -LiteralPath $work) { throw 'Use a fresh engine build directory.' }
 New-Item -ItemType Directory -Path $work | Out-Null
-$downloads=Join-Path $work 'downloads'; New-Item -ItemType Directory -Path $downloads | Out-Null
+$cacheRoot=Join-Path $repo '.work/engine-cache'
+New-Item -ItemType Directory -Force -Path $cacheRoot | Out-Null
+function New-EngineCacheJunction([string]$Path,[string]$Target) {
+    New-Item -ItemType Directory -Force -Path $Target | Out-Null
+    if (Test-Path -LiteralPath $Path) { throw "Cache junction destination already exists: $Path" }
+    New-Item -ItemType Junction -Path $Path -Target $Target | Out-Null
+}
+$downloads=Join-Path $work 'downloads'
+New-EngineCacheJunction $downloads (Join-Path $cacheRoot 'downloads')
 function Invoke-EngineGit([string[]]$Arguments) {
     & git.exe @Arguments
     if ($LASTEXITCODE -ne 0) { throw 'Pinned source checkout failed.' }
@@ -23,6 +31,11 @@ function Checkout($Source, [string]$Destination) {
     if ($LASTEXITCODE -ne 0 -or $actual -ne $Source.commit) { throw 'Source revision mismatch.' }
 }
 $source=Join-Path $work 'reims'
+New-Item -ItemType Directory -Force -Path $source,(Join-Path $source '.work'),(Join-Path $source 'build') | Out-Null
+foreach ($name in @('target','cargo','rustup','cache')) {
+    New-EngineCacheJunction (Join-Path $source ".work/$name") (Join-Path $cacheRoot $name)
+}
+New-EngineCacheJunction (Join-Path $source 'build/qemu') (Join-Path $cacheRoot 'qemu-build')
 Checkout $pin.sources.reims $source
 Checkout $pin.sources.qemu (Join-Path $source 'vendor/qemu')
 $cargo=Get-Content -Raw (Join-Path $source 'Cargo.toml')
@@ -35,6 +48,7 @@ foreach ($name in $pin.firmware.files.Keys) {
 $host7zip=Join-Path $env:ProgramFiles '7-Zip/7z.exe'
 if (!(Test-Path -LiteralPath $host7zip)) { $host7zip=(Get-Command 7z.exe -ErrorAction Stop).Source }
 $seven=Join-Path $work '7zip'
+New-EngineCacheJunction $seven (Join-Path $cacheRoot '7zip')
 & $host7zip e '-y' "-o$seven" (Join-Path $downloads $pin.seven_zip.file) '7z.exe' '7z.dll' 'License.txt' 'readme.txt'
 if ($LASTEXITCODE -ne 0) { throw '7-Zip extraction failed.' }
 $rustup=(Get-Command rustup.exe -ErrorAction Stop).Source
@@ -46,6 +60,7 @@ if ($pin.sources.Contains('libusb')) {
     $libusbSource=Join-Path $work 'libusb-source'
     Checkout $pin.sources.libusb $libusbSource
     $libusbWork=Join-Path $work 'libusb-build'
+    New-EngineCacheJunction $libusbWork (Join-Path $cacheRoot 'libusb-build')
     $libusbPrefix=Join-Path $libusbWork 'install'
     New-Item -ItemType Directory -Path "$libusbWork/source","$libusbWork/build" -Force | Out-Null
     $snapshot=Join-Path $libusbWork 'source.tar'
