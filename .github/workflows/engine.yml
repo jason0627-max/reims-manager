@@ -6,14 +6,25 @@ on:
         description: Publish the verified engine as a release
         type: boolean
         default: false
+  workflow_run:
+    workflows: ["Windows build"]
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
 jobs:
   build:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.event == 'push')
     runs-on: windows-latest
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
       - name: Fast PowerShell and lockfile preflight
         shell: pwsh
         run: |
@@ -66,11 +77,42 @@ jobs:
           restore-keys: |
             windows-reims-engine-v3-${{ steps.toolchain.outputs.fingerprint }}-${{ hashFiles('backend/engine-lock.json') }}-
           save-always: true
-      - name: Build pinned Reims QEMU and package its native dependencies
+      - name: Build pinned Reims QEMU and package its native dependencies (retry up to 3 times)
         shell: pwsh
         env:
           REIMS_BUILD_MSYS: ${{ steps.msys.outputs.msys2-location }}
-        run: ./tools/build-engine.ps1 -MsysRoot $env:REIMS_BUILD_MSYS
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $maxAttempts = 3
+          $success = $false
+          for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+            $log = ".work-engine-attempt-$attempt.log"
+            try {
+              Start-Transcript -Path $log -Force | Out-Null
+              Write-Host "Engine build attempt $attempt of $maxAttempts"
+              & ./tools/build-engine.ps1 -MsysRoot $env:REIMS_BUILD_MSYS
+              if ($LASTEXITCODE -ne 0) { throw "Engine build returned exit code $LASTEXITCODE." }
+              $success = $true
+            } catch {
+              Write-Host "Attempt $attempt failed: $($_.Exception.Message)"
+            } finally {
+              try { Stop-Transcript | Out-Null } catch {}
+            }
+            if ($success) { break }
+            if ($attempt -lt $maxAttempts) {
+              Write-Host "Retrying with the same workspace/cache after 15 seconds..."
+              Start-Sleep -Seconds 15
+            }
+          }
+          if (!$success) { throw "Engine build/package failed after $maxAttempts attempts. Inspect the uploaded attempt logs." }
+      - name: Upload engine build attempt logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ReimsEngine-build-logs-${{ github.run_id }}
+          path: .work-engine-attempt-*.log
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ReimsEngine-win-x64
