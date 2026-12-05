@@ -38,6 +38,14 @@ foreach ($name in @('target','cargo','rustup','cache')) {
 New-Item -ItemType Directory -Force -Path (Join-Path $source 'build/qemu') | Out-Null
 Checkout $pin.sources.reims $source
 Checkout $pin.sources.qemu (Join-Path $source 'vendor/qemu')
+$qemuConfigure=Join-Path $source 'vendor/qemu/configure'
+if (!(Test-Path -LiteralPath $qemuConfigure -PathType Leaf)) { throw "Pinned QEMU checkout is missing configure: $qemuConfigure" }
+$qemuBuild=Join-Path $source 'build/qemu'
+$qemuBuildCache=Join-Path $cacheRoot 'qemu-build'
+New-Item -ItemType Directory -Force -Path $qemuBuild,$qemuBuildCache | Out-Null
+if (Test-Path -LiteralPath $qemuBuildCache) {
+    Get-ChildItem -LiteralPath $qemuBuildCache -Force | Copy-Item -Destination $qemuBuild -Recurse -Force
+}
 $cargo=Get-Content -Raw (Join-Path $source 'Cargo.toml')
 if (!$cargo.Contains($pin.sources.metal2vulkan.commit)) { throw 'Reims no longer pins the expected graphics runtime.' }
 foreach ($item in @($pin.opencore, $pin.seven_zip)) { Get-ReimsPinnedDownload $item.url $item.sha256 (Join-Path $downloads $item.file) }
@@ -86,8 +94,13 @@ if ($pin.sources.Contains('libusb')) {
 if ($LASTEXITCODE -ne 0) { throw 'Rust toolchain installation failed.' }
 Invoke-ReimsMsys 'pacman -Q > "$TEMP/../diagnostics/msys2-packages-current.txt"'
 # The pinned xtask dist copies the committed C header; only header/check needs external cbindgen.
-& "$source/scripts/windows/build.ps1" -Profile release
-if ($LASTEXITCODE -ne 0) { throw 'Native engine build failed.' }
+try {
+    & "$source/scripts/windows/build.ps1" -Profile release
+    if ($LASTEXITCODE -ne 0) { throw 'Native engine build failed.' }
+} finally {
+    New-Item -ItemType Directory -Force -Path $qemuBuildCache | Out-Null
+    Get-ChildItem -LiteralPath $qemuBuild -Force | Copy-Item -Destination $qemuBuildCache -Recurse -Force
+}
 $trees=@(@($source,$pin.sources.reims.commit),@((Join-Path $source 'vendor/qemu'),$pin.sources.qemu.commit))
 if ($libusbSource) { $trees+=,@($libusbSource,$pin.sources.libusb.commit) }
 foreach ($tree in $trees) {
