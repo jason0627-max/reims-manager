@@ -61,7 +61,9 @@ jobs:
       - name: Restore and save incremental engine build cache
         uses: actions/cache@v4
         with:
-          path: .work/engine-cache
+          path: |
+            .work/engine-cache
+            .work/engine-build/reims/build/qemu
           key: windows-reims-engine-v3-${{ steps.toolchain.outputs.fingerprint }}-${{ hashFiles('backend/engine-lock.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             windows-reims-engine-v3-${{ steps.toolchain.outputs.fingerprint }}-${{ hashFiles('backend/engine-lock.json') }}-
