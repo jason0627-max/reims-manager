@@ -118,7 +118,7 @@ function Get-ReimsArchiveDigest([string]$Archive, [string]$Sha256) {
     return $Sha256
 }
 
-function Test-ReimsNativeEngine([string]$Directory, [ValidateRange(1,600000)][int]$TimeoutMilliseconds=600000) {
+function Test-ReimsNativeEngine([string]$Directory, [ValidateRange(1,600000)][int]$TimeoutMilliseconds=120000) {
     $m = Read-ReimsEngine $Directory
     if (!$m) { throw 'Engine manifest not found.' }
     $gfxDevice = if ($m.ContainsKey('kind') -and $m.kind -ceq 'golden-gate') { 'reims-graphics-pci' } else { 'apple-gfx-pci' }
@@ -130,6 +130,7 @@ function Test-ReimsNativeEngine([string]$Directory, [ValidateRange(1,600000)][in
         # DLLs must resolve beside the executable or from Windows, never from MSYS2/PATH.
         $info.Environment['PATH']="$env:SystemRoot/System32;$env:SystemRoot"
         $info.ArgumentList.Add($probe[1]); if ($probe[1] -in @('-device','-accel')) { $info.ArgumentList.Add('help') }
+        Write-Host "Native engine probe starting: $($probe[0]) $($probe[1]) $(if ($probe[1] -in @('-device','-accel')) { 'help' })"
         $process=[Diagnostics.Process]::Start($info)
         try {
             $stdout=$process.StandardOutput.ReadToEndAsync(); $stderr=$process.StandardError.ReadToEndAsync()
@@ -137,9 +138,10 @@ function Test-ReimsNativeEngine([string]$Directory, [ValidateRange(1,600000)][in
                 try { $process.Kill($true) }
                 catch [InvalidOperationException] { if (!$process.HasExited) { throw } }
                 if (!$process.WaitForExit(5000)) { throw "Timed-out native tool did not exit after termination: $($probe[0])" }
-                throw "Native tool timed out and its owned process tree was terminated: $($probe[0])"
+                throw "Native tool timed out and its owned process tree was terminated: $($probe[0]) $($probe[1])"
             }
             $output=$stdout.GetAwaiter().GetResult()+$stderr.GetAwaiter().GetResult()
+            Write-Host "Native engine probe completed: $($probe[0]) $($probe[1]) (exit $($process.ExitCode))"
             if ($process.ExitCode -ne 0 -or $output -notmatch [regex]::Escape($probe[2])) {
                 throw "Native engine check failed: $($probe[0]) ($($process.ExitCode)). Required DLLs or Reims/WHPX support may be missing. $output"
             }
