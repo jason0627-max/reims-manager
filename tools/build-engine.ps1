@@ -15,8 +15,8 @@ function New-EngineCacheJunction([string]$Path,[string]$Target) {
     if (Test-Path -LiteralPath $Path) { throw "Cache junction destination already exists: $Path" }
     New-Item -ItemType Junction -Path $Path -Target $Target | Out-Null
 }
-$downloads=Join-Path $work 'downloads'
-New-EngineCacheJunction $downloads (Join-Path $cacheRoot 'downloads')
+$downloads=Join-Path $cacheRoot 'downloads'
+New-Item -ItemType Directory -Force -Path $downloads | Out-Null
 function Invoke-EngineGit([string[]]$Arguments) {
     & git.exe @Arguments
     if ($LASTEXITCODE -ne 0) { throw 'Pinned source checkout failed.' }
@@ -47,8 +47,8 @@ foreach ($name in $pin.firmware.files.Keys) {
 # Only the build runner needs 7-Zip. The downloaded installer is extracted, not installed.
 $host7zip=Join-Path $env:ProgramFiles '7-Zip/7z.exe'
 if (!(Test-Path -LiteralPath $host7zip)) { $host7zip=(Get-Command 7z.exe -ErrorAction Stop).Source }
-$seven=Join-Path $work '7zip'
-New-EngineCacheJunction $seven (Join-Path $cacheRoot '7zip')
+$seven=Join-Path $cacheRoot '7zip'
+New-Item -ItemType Directory -Force -Path $seven | Out-Null
 & $host7zip e '-y' "-o$seven" (Join-Path $downloads $pin.seven_zip.file) '7z.exe' '7z.dll' 'License.txt' 'readme.txt'
 if ($LASTEXITCODE -ne 0) { throw '7-Zip extraction failed.' }
 $rustup=(Get-Command rustup.exe -ErrorAction Stop).Source
