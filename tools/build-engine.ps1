@@ -62,7 +62,7 @@ if ($pin.sources.Contains('libusb')) {
     $pkg=Join-Path $libusbPrefix 'lib/pkgconfig'
     $env:PKG_CONFIG_PATH=$pkg
     $env:PKG_CONFIG_LIBDIR=($pkg,(Join-Path $MsysRoot 'ucrt64/lib/pkgconfig'),(Join-Path $MsysRoot 'ucrt64/share/pkgconfig')) -join ';'
-    Invoke-ReimsMsys 'set -e; actual="$(pkg-config --variable=prefix libusb-1.0)"; actual_win="$(cygpath -m "$actual")"; expected="$(cygpath -m "$REIMS_LIBUSB_PREFIX")"; printf "pkg-config prefix: <%s>\\nnormalized prefix: <%s>\\nexpected prefix: <%s>\\n" "$actual" "$actual_win" "$expected"; test "$actual_win" = "$expected"'
+    Invoke-ReimsMsys 'set -e; pkg="$(cygpath -u "$REIMS_LIBUSB_PREFIX")/lib/pkgconfig"; export PKG_CONFIG_PATH="$pkg"; export PKG_CONFIG_LIBDIR="$pkg:/ucrt64/lib/pkgconfig:/ucrt64/share/pkgconfig"; actual="$(pkg-config --variable=prefix libusb-1.0)"; actual_win="$(cygpath -m "$actual")"; expected="$(cygpath -m "$REIMS_LIBUSB_PREFIX")"; printf "pkg-config prefix: <%s>\\nnormalized prefix: <%s>\\nexpected prefix: <%s>\\n" "$actual" "$actual_win" "$expected"; test "$actual_win" = "$expected"'
     & "$PSScriptRoot/fetch-iphone-usb-driver.ps1" -ArchiveDirectory $downloads
     $driverPackage=Join-Path $work 'iphone-usb-driver'
     & "$PSScriptRoot/bundle-iphone-usb-driver.ps1" -ArchiveDirectory $downloads -OutputDirectory $driverPackage -SevenZip (Join-Path $seven '7z.exe') | Out-Null
