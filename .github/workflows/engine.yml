@@ -50,7 +50,7 @@ jobs:
           REIMS_BUILD_MSYS: ${{ steps.msys.outputs.msys2-location }}
         run: |
           $python = Join-Path $env:REIMS_BUILD_MSYS 'ucrt64/bin/python.exe'
-          & $python -m py_compile backend/package_engine.py
+          & $python -m py_compile tools/package_engine.py
           if ($LASTEXITCODE -ne 0) { throw 'Python packaging script syntax check failed.' }
           $bash = Join-Path $env:REIMS_BUILD_MSYS 'usr/bin/bash.exe'
           $packages = @(& $bash -lc 'pacman -Q | sort')
