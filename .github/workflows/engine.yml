@@ -85,8 +85,10 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $maxAttempts = 3
           $success = $false
+          $logRoot = Join-Path $PWD '.work/engine-logs'
+          New-Item -ItemType Directory -Force -Path $logRoot | Out-Null
           for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
-            $log = ".work-engine-attempt-$attempt.log"
+            $log = Join-Path $logRoot "attempt-$attempt.log"
             try {
               Start-Transcript -Path $log -Force | Out-Null
               Write-Host "Engine build attempt $attempt of $maxAttempts"
@@ -110,7 +112,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: ReimsEngine-build-logs-${{ github.run_id }}
-          path: .work-engine-attempt-*.log
+          path: .work/engine-logs/*.log
           if-no-files-found: warn
           retention-days: 14
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
