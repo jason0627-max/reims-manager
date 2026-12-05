@@ -6,7 +6,14 @@ $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 . "$repo/backend/engine-package.ps1"
 $pin=Get-ReimsEngineLock
 $work=Join-Path $repo '.work/engine-build'
-if (Test-Path -LiteralPath $work) { throw 'Use a fresh engine build directory.' }
+if (Test-Path -LiteralPath $work) {
+    $workItem = Get-Item -LiteralPath $work -Force
+    if ($workItem.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Refusing to remove a reparse-point engine build directory.' }
+    $repoPrefix = $repo.TrimEnd('\\','/') + [IO.Path]::DirectorySeparatorChar
+    $workFull = [IO.Path]::GetFullPath($work)
+    if (!$workFull.StartsWith($repoPrefix,[StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetFileName($workFull) -ne 'engine-build') { throw 'Engine build directory is outside the expected workspace.' }
+    Remove-Item -LiteralPath $workFull -Recurse -Force
+}
 New-Item -ItemType Directory -Path $work | Out-Null
 $cacheRoot=Join-Path $repo '.work/engine-cache'
 New-Item -ItemType Directory -Force -Path $cacheRoot | Out-Null
