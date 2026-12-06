@@ -6,10 +6,6 @@ on:
         description: Publish the verified engine as a release
         type: boolean
         default: false
-  workflow_run:
-    workflows: ["Windows build"]
-    types: [completed]
-    branches: [main]
 permissions:
   contents: read
 jobs:
