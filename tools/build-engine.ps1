@@ -9,7 +9,7 @@ $work=Join-Path $repo '.work/engine-build'
 if (Test-Path -LiteralPath $work) {
     $workItem = Get-Item -LiteralPath $work -Force
     if ($workItem.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Refusing to remove a reparse-point engine build directory.' }
-    $repoPrefix = $repo.TrimEnd('\\','/') + [IO.Path]::DirectorySeparatorChar
+    $repoPrefix = $repo.TrimEnd([char[]]@('\','/')) + [IO.Path]::DirectorySeparatorChar
     $workFull = [IO.Path]::GetFullPath($work)
     if (!$workFull.StartsWith($repoPrefix,[StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetFileName($workFull) -ne 'engine-build') { throw 'Engine build directory is outside the expected workspace.' }
     Remove-Item -LiteralPath $workFull -Recurse -Force
