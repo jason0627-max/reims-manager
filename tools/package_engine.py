@@ -205,7 +205,7 @@ def package_engine(args, lock):
     seeds = [qemu/n for n in ('qemu-system-x86_64.exe', 'qemu-img.exe', 'qemu-io.exe')]
     seeds += [library/'reims_vgpu_c.dll']
     # Vulkan is loaded dynamically, so the PE import table cannot discover it.
-    seeds += [runtime/'vulkan-1.dll', args.sevenzip/'7z.exe', args.sevenzip/'7z.dll']
+    seeds += [runtime/'vulkan-1.dll', runtime/'SDL3.dll', args.sevenzip/'7z.exe', args.sevenzip/'7z.dll']
     search = [library, qemu, args.sevenzip, runtime]
     if usb:
         dll, api, bsd, copying = usb
