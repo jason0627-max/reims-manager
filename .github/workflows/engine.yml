@@ -48,6 +48,7 @@ jobs:
             mingw-w64-ucrt-x86_64-glib2 mingw-w64-ucrt-x86_64-pixman
             mingw-w64-ucrt-x86_64-pkgconf mingw-w64-ucrt-x86_64-libslirp
             mingw-w64-ucrt-x86_64-libusb mingw-w64-ucrt-x86_64-SDL2
+            mingw-w64-ucrt-x86_64-SDL3
             mingw-w64-ucrt-x86_64-vulkan-headers mingw-w64-ucrt-x86_64-vulkan-loader
             mingw-w64-ucrt-x86_64-vulkan-validation-layers mingw-w64-ucrt-x86_64-spirv-tools
       - name: Validate Python packaging script and fingerprint toolchain
