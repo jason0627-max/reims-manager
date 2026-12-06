@@ -122,7 +122,7 @@ function Test-ReimsNativeEngine([string]$Directory, [ValidateRange(1,600000)][in
     $m = Read-ReimsEngine $Directory
     if (!$m) { throw 'Engine manifest not found.' }
     $gfxDevice = if ($m.ContainsKey('kind') -and $m.kind -ceq 'golden-gate') { 'reims-graphics-pci' } else { 'apple-gfx-pci' }
-    foreach ($probe in @(@('qemu','--version','QEMU'), @('qemu_img','--version','qemu-img'), @('qemu_io','--version','qemu-io'), @('seven_zip','i','7-Zip'), @('qemu','-accel','whpx'), @('qemu','-device',$gfxDevice))) {
+    foreach ($probe in @(@('qemu','-version','QEMU'), @('qemu_img','--version','qemu-img'), @('qemu_io','--version','qemu-io'), @('seven_zip','i','7-Zip'), @('qemu','-accel','whpx'), @('qemu','-device',$gfxDevice))) {
         $info = [Diagnostics.ProcessStartInfo]::new((Join-ReimsPackagePath $Directory $m.paths[$probe[0]]))
         $info.UseShellExecute=$false; $info.CreateNoWindow=$true
         $info.WorkingDirectory=$Directory
